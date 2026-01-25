@@ -1,6 +1,7 @@
-# 🌌 Intelligent Google Drive MCP
-
-![Intelligent Google Drive MCP Banner](assets/banner.png)
+<div align="center">
+  <img src="assets/banner.png" width="250" alt="Intelligent Google Drive MCP Icon">
+  <h1>Intelligent Google Drive MCP</h1>
+</div>
 
 [![MCP](https://img.shields.io/badge/MCP-Protocol-blue.svg)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
