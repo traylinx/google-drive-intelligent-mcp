@@ -1,32 +1,60 @@
-# Intelligent Google Drive MCP
+# 🌌 Intelligent Google Drive MCP
 
-Transform your AI agent from a simple file explorer into an autonomous **Google Drive Power-User**.
+![Intelligent Google Drive MCP Banner](assets/banner.png)
 
-This MCP (Model Context Protocol) server provides standard Google Drive access but adds a layer of **Autonomous Intelligence**, **Path Healing**, and **Dynamic Capability Discovery**.
+[![MCP](https://img.shields.io/badge/MCP-Protocol-blue.svg)](https://modelcontextprotocol.io)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 
-## 🚀 Key Features
+Transform your AI agent from a simple file explorer into an **Autonomous Power-User**. This isn't just a Google Drive connector; it's a cognitive layer for your cloud storage.
 
-- **The Forge**: Empower your agent to write and execute its own Python scripts ("Skills") to solve complex multi-step tasks.
-- **Self-Healing Path Resolution**: No more hunting for File IDs. Use `/Projects/2026/Budget` and let the MCP resolve and heal the path.
-- **Autonomous Recovery**: The server intercepts 404 errors and provides smart recovery suggestions to the agent.
-- **Audit Transparency**: A built-in audit log tracks every autonomous action, skill creation, and recovery.
+---
 
-## 🛠 Installation
+## 💎 The "Intelligent" Edge
 
-### 1. Prerequisites
-- Python 3.10+
-- A Google Cloud Project with the Drive API enabled.
-- `credentials.json` from Google Cloud Console.
+Most MCP servers just list files. This one **reasons** about them.
 
-### 2. Setup
-```bash
-git clone https://github.com/your-username/intelligent-gdrive-mcp
-cd intelligent-gdrive-mcp
-pip install -r requirements.txt
-```
+| Feature             | Description                                               | Benefit                                                         |
+| :------------------ | :-------------------------------------------------------- | :-------------------------------------------------------------- |
+| **🔨 The Forge**     | On-the-fly Python "Skill" creation and execution.         | Solve complex tasks like "Archive all PDFs older than 30 days". |
+| **🩹 Path Healing**  | Fuzzy, human-like path resolution (e.g., `/Work/Drafts`). | No more hunting for obscure File IDs.                           |
+| **🧠 Auto-Recovery** | Intercepts 404s and suggests correct paths/files.         | Agent remains autonomous even when it makes mistakes.           |
+| **🔍 Smart Read**    | Auto-detection of MIME types and content conversion.      | Seamless interaction with Sheets, Docs, and PDFs.               |
+| **📜 Audit Log**     | Transparent tracking of all autonomous decisions.         | Complete visibility into what your agent is doing.              |
 
-### 3. Configuration
-Add the server to your Antigravity (or other MCP host) config:
+---
+
+## 🛠 Features Breakdown
+
+### 📂 Standard Operations
+- **Discovery**: `list_files`, `search_files`, `list_folder`.
+- **Management**: `create_folder`, `upload_file`, `trash_file`.
+- **Metadata**: Deep metadata inspection for any file object.
+
+### ⚡ The Forge (Agent Skills)
+Empower your agent to expand its own capabilities. Using the [Agent Skills](https://agentskills.io) standard, the agent can:
+- **`create_skill`**: Write Python logic to perform multi-step Drive operations.
+- **`list_skills`**: Browse its library of forged capabilities.
+- **`run_skill`**: Execute its custom logic with full API access.
+
+### 🧭 Autonomous Navigation
+- **`resolve_path`**: Converts `/Project/2026/Budget.xlsx` into a working ID, healing broken paths automatically.
+- **`smart_read`**: A high-level tool that handles resolution, downloading, and decoding in one step.
+
+---
+
+## � Getting Started
+
+### 1. Requirements
+- Python 3.10 or higher.
+- A Google Cloud Project with the **Drive API** enabled.
+
+### 2. Deep Dive Into Setup
+For a step-by-step walkthrough on generating your `credentials.json` and `token.json`, please refer to our:
+👉 **[Comprehensive Setup Guide](docs/setup.md)**
+
+### 3. Quick Configuration
+Add this to your MCP host configuration (e.g., Antigravity):
 
 ```json
 "google-drive": {
@@ -38,15 +66,22 @@ Add the server to your Antigravity (or other MCP host) config:
 }
 ```
 
-## 🧠 The "Skills" System
-This MCP implements the [Agent Skills](https://agentskills.io) standard. Skills are stored in the `/skills` directory.
+---
 
-- **`list_skills`**: Let the agent discover what it can do.
-- **`create_skill`**: Give the agent the power to build its own tools.
-- **`run_skill`**: Execute dynamic logic with full Drive API access.
+## � Contributing & Extension
 
-## 🤝 Contributing
-We love contributions! Please see `CONTRIBUTING.md` for guidelines on how to add new core skills or improve the autonomous reasoning engine.
+We believe in open autonomy. If you have ideas for new core skills or improvements to the path-healing engine:
+1. Check the [Contributing Guide](CONTRIBUTING.md).
+2. Explore the `skills/` directory for examples of forged logic.
+3. Submit a PR!
+
+---
 
 ## ⚖️ License
-MIT License.
+
+Distributed under the **MIT License**. See `LICENSE` for more information.
+
+---
+<p align="center">
+  Built with ❤️ for the next generation of AI Agents.
+</p>
