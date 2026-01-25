@@ -1,0 +1,23 @@
+# Google Drive Secrets
+token.json
+credentials.json
+
+# Logs & Audit
+*.log
+intelligent_audit.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+
+# Environment Variables
+.env
+
+# OS
+.DS_Store
+Thumbs.db

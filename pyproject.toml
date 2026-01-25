@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "google-drive-intelligent-mcp"
+version = "1.0.0"
+description = "An autonomous, self-healing Google Drive MCP server with dynamic skill forging."
+readme = "README.md"
+authors = [{ name = "Sebastian Schkudlara", email = "sebastian.schkudlara@gmail.com" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "mcp[fastmcp]",
+    "google-api-python-client",
+    "google-auth-oauthlib",
+    "tenacity",
+    "PyYAML"
+]
+
+[project.scripts]
+mcp-drive = "server:mcp.run"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "skills*"]
