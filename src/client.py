@@ -109,8 +109,7 @@ class DriveClient:
         else:
             content_bytes = io.BytesIO(content)
 
-        media = MediaFileUpload(content_bytes, mimetype=mime_type, resumable=True)
-        # Note: MediaFileUpload typically takes a filename. For in-memory bytes, we need MediaIoBaseUpload
+        # Use MediaIoBaseUpload for in-memory bytes
         from googleapiclient.http import MediaIoBaseUpload
         media = MediaIoBaseUpload(content_bytes, mimetype=mime_type, resumable=True)
 
