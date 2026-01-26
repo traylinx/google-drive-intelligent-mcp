@@ -22,9 +22,14 @@ class DriveClient:
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=1, min=2, max=10)
     )
-    def list_files(self, query: str = None, limit: int = 10) -> List[Dict[str, Any]]:
+    def list_files(self, query: str = None, limit: int = 10, fields: str = None) -> List[Dict[str, Any]]:
         """
         Lists files with retry logic.
+
+        Args:
+            query: Drive API query string.
+            limit: Max results to return.
+            fields: Comma-separated list of fields to request (optimizes payload size).
         """
         try:
             # Default query to not show trashed files if no query provided
@@ -33,10 +38,13 @@ class DriveClient:
             else:
                 q = f"({query}) and trashed = false"
 
+            if fields is None:
+                fields = "nextPageToken, files(id, name, mimeType, parents, owners, modifiedTime, webViewLink, size)"
+
             results = self.service.files().list(
                 q=q,
                 pageSize=limit,
-                fields="nextPageToken, files(id, name, mimeType, parents, owners, modifiedTime, webViewLink, size)"
+                fields=fields
             ).execute()
             return results.get('files', [])
         except HttpError as error:
