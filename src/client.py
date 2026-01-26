@@ -1,5 +1,6 @@
 import io
 import logging
+import functools
 from typing import List, Dict, Any, Optional, Union
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
@@ -17,6 +18,16 @@ class DriveClient:
         self.creds = get_credentials()
         self.service = build('drive', 'v3', credentials=self.creds)
 
+    @functools.lru_cache(maxsize=128)
+    def _cached_list_files(self, q: str, limit: int) -> List[Dict[str, Any]]:
+        """Internal cached method for listing files."""
+        results = self.service.files().list(
+            q=q,
+            pageSize=limit,
+            fields="nextPageToken, files(id, name, mimeType, parents, owners, modifiedTime, webViewLink, size)"
+        ).execute()
+        return results.get('files', [])
+
     @retry(
         retry=retry_if_exception_type(HttpError),
         stop=stop_after_attempt(3),
@@ -33,16 +44,12 @@ class DriveClient:
             else:
                 q = f"({query}) and trashed = false"
 
-            results = self.service.files().list(
-                q=q,
-                pageSize=limit,
-                fields="nextPageToken, files(id, name, mimeType, parents, owners, modifiedTime, webViewLink, size)"
-            ).execute()
-            return results.get('files', [])
+            return self._cached_list_files(q, limit)
         except HttpError as error:
             logger.error(f"An error occurred: {error}")
             raise
 
+    @functools.lru_cache(maxsize=256)
     def get_file_metadata(self, file_id: str) -> Dict[str, Any]:
         """Get detailed metadata for a file."""
         return self.service.files().get(

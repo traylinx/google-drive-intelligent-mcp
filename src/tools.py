@@ -194,7 +194,9 @@ description: {description}
             name: The name of the skill to run.
             args: Optional list of command-line arguments for the script.
         """
-        return executor.run_skill(name, args)
+        import re
+        safe_name = re.sub(r'[^a-zA-Z0-9_]', '_', name).lower()
+        return executor.run_skill(safe_name, args)
 
     @mcp.tool()
     def resolve_path(path: str) -> str:
