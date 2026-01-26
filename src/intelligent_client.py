@@ -57,20 +57,47 @@ class IntelligentDriveClient(DriveClient):
 
     def find_and_heal_path(self, path: str) -> Optional[str]:
         """
-        Autonomous Path Discovery. 
-        If a path like /Project/2026/Budget fails, it backtracks to find the break.
+        Autonomous Path Discovery with Active Healing. 
+        If a path like /Project/2026/Budgt fails, it auto-corrects to the closest match.
         """
         parts = [p for p in path.split('/') if p]
         current_parent = 'root'
+        healed_path_parts = []
         
         for part in parts:
+            # Try exact match first
             results = self.list_files(query=f"name = '{part}' and '{current_parent}' in parents")
-            if not results:
-                # Break point found. Attempt fuzzy search in current parent.
-                suggestions = self.list_files(query=f"'{current_parent}' in parents")
-                suggestion_names = [f["name"] for f in suggestions]
-                logger.warning(f"Path break at '{part}'. Suggestions in current folder: {suggestion_names}")
+            
+            if results:
+                current_parent = results[0]['id']
+                healed_path_parts.append(part)
+                continue
+                
+            # Exact match failed. Attempt Active Healing.
+            # 1. Get all children of the current parent
+            children = self.list_files(query=f"'{current_parent}' in parents")
+            
+            # 2. Simple fuzzy match: case-insensitive match or name contains
+            matches = [c for c in children if part.lower() in c['name'].lower()]
+            
+            if len(matches) == 1:
+                # High confidence recovery
+                healed_name = matches[0]['name']
+                old_id = current_parent
+                current_parent = matches[0]['id']
+                
+                logger.info(f"Active Healing: Resolved '{part}' -> '{healed_name}' in folder {old_id}")
+                if self.audit:
+                    self.audit.log_recovery(part, healed_name, True)
+                
+                healed_path_parts.append(healed_name)
+            else:
+                # No definitive match
+                if self.audit:
+                    self.audit.log_recovery(part, "Ambiguous/Not Found", False)
+                
+                suggestion_names = [c["name"] for c in children]
+                logger.warning(f"Path break at '{part}'. Suggestions: {suggestion_names}")
                 return None
-            current_parent = results[0]['id']
             
         return current_parent

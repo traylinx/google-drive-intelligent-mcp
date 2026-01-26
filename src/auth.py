@@ -56,7 +56,16 @@ def _login_flow() -> Credentials:
         )
 
     flow = InstalledAppFlow.from_client_secrets_file(CREDENTIALS_PATH, SCOPES)
-    # This will open a browser window for authentication
-    # Note: In a headless environment this might need adjustment (e.g. console strategy)
-    creds = flow.run_local_server(port=0)
+    
+    # Check for headless environment
+    is_headless = os.getenv("GOOGLE_DRIVE_HEADLESS_AUTH", "false").lower() == "true"
+    
+    if is_headless:
+        print("Headless mode detected. Please follow the URL to authenticate.")
+        # run_local_server with open_browser=False is the modern replacement for run_console
+        creds = flow.run_local_server(port=0, open_browser=False)
+    else:
+        # Standard flow with browser
+        creds = flow.run_local_server(port=0)
+        
     return creds

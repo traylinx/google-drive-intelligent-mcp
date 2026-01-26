@@ -6,9 +6,26 @@ import logging
 logger = logging.getLogger(__name__)
 
 class ScriptExecutor:
-    def __init__(self, venv_path: str, skills_dir: str):
-        self.python_exe = os.path.join(venv_path, "bin", "python")
+    def __init__(self, python_path: str, skills_dir: str):
         self.skills_dir = skills_dir
+        
+        # Resolve the actual python executable
+        if os.path.isfile(python_path):
+            self.python_exe = python_path
+        else:
+            # Assume it's a venv directory
+            # Support both Unix (bin) and Windows (Scripts)
+            bin_path = os.path.join(python_path, "bin", "python")
+            if not os.path.exists(bin_path):
+                # Fallback for Windows or common alternative structures
+                bin_path = os.path.join(python_path, "Scripts", "python.exe")
+                if not os.path.exists(bin_path):
+                    # Second fallback: check if python is in the folder directly
+                    bin_path = os.path.join(python_path, "python")
+            
+            self.python_exe = bin_path if os.path.exists(bin_path) else python_path
+            
+        logger.info(f"ScriptExecutor initialized with Python: {self.python_exe}")
 
     def run_skill(self, skill_name: str, args: list = None) -> str:
         """

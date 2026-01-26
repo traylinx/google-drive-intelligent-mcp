@@ -62,10 +62,29 @@ Add this to your MCP host configuration (e.g., Antigravity):
   "command": "python",
   "args": ["/path/to/server.py"],
   "env": {
-    "GOOGLE_DRIVE_CREDENTIALS": "/path/to/credentials.json"
+    "GOOGLE_DRIVE_CREDENTIALS": "/path/to/credentials.json",
+    "GOOGLE_DRIVE_HEADLESS_AUTH": "false",
+    "GOOGLE_DRIVE_PYTHON_PATH": "/usr/bin/python3"
   }
 }
 ```
+
+#### ⚙️ Environment Variables
+| Variable                     | Description                                       | Default              |
+| :--------------------------- | :------------------------------------------------ | :------------------- |
+| `GOOGLE_DRIVE_CREDENTIALS`   | Path to your `credentials.json`.                  | `./credentials.json` |
+| `GOOGLE_DRIVE_HEADLESS_AUTH` | Set to `true` for console-based OAuth on servers. | `false`              |
+| `GOOGLE_DRIVE_PYTHON_PATH`   | Path to a specific Python executable or venv.     | `sys.executable`     |
+| `GOOGLE_DRIVE_SKILLS_DIR`    | Where to store forged AI Skills.                  | `./skills`           |
+
+---
+
+## 🛡️ Security Implications
+
+**Please Read Carefully:**
+This MCP server implements **The Forge**, which allows AI agents to write and execute arbitrary Python code on your machine. 
+*   **Local Use Only**: This tool is designed for local power-users. 
+*   **Sandbox**: It does not currently implement a sandbox for executed scripts. Only use it with agents you trust to handle your local filesystem.
 
 ---
 
