@@ -1,6 +1,6 @@
 import logging
 import functools
-from typing import List, Dict, Any, Optional, Callable
+from typing import List, Dict, Any, Optional, Callable, Union
 from googleapiclient.errors import HttpError
 from .client import DriveClient
 
@@ -20,6 +20,10 @@ def self_healing_recovery(func: Callable):
         except HttpError as error:
             if error.resp.status == 404:
                 file_id = kwargs.get('file_id') or (args[0] if args else None)
+
+                if isinstance(file_id, dict):
+                    file_id = file_id.get('id')
+
                 if file_id and isinstance(file_id, str):
                     message = f"File ID '{file_id}' not found. Suggesting search recovery."
                     if hasattr(self, 'audit'):
@@ -43,7 +47,7 @@ class IntelligentDriveClient(DriveClient):
         return super().get_file_metadata(file_id)
 
     @self_healing_recovery
-    def download_file(self, file_id: str) -> bytes:
+    def download_file(self, file_id: Union[str, Dict[str, Any]]) -> bytes:
         """
         Enhanced download with MIME-type intelligence.
         Autonomously determines if a file needs export vs download.
@@ -55,13 +59,14 @@ class IntelligentDriveClient(DriveClient):
             logger.error(f"Intelligent Download failed for {file_id}: {error}")
             raise
 
-    def find_and_heal_path(self, path: str) -> Optional[str]:
+    def find_and_heal_path(self, path: str) -> Optional[Union[str, Dict[str, Any]]]:
         """
         Autonomous Path Discovery with Active Healing. 
         If a path like /Project/2026/Budgt fails, it auto-corrects to the closest match.
         """
         parts = [p for p in path.split('/') if p]
         current_parent = 'root'
+        current_resource = {'id': 'root'}
         healed_path_parts = []
         
         for part in parts:
@@ -69,7 +74,8 @@ class IntelligentDriveClient(DriveClient):
             results = self.list_files(query=f"name = '{part}' and '{current_parent}' in parents")
             
             if results:
-                current_parent = results[0]['id']
+                current_resource = results[0]
+                current_parent = current_resource['id']
                 healed_path_parts.append(part)
                 continue
                 
@@ -82,9 +88,10 @@ class IntelligentDriveClient(DriveClient):
             
             if len(matches) == 1:
                 # High confidence recovery
-                healed_name = matches[0]['name']
+                current_resource = matches[0]
+                healed_name = current_resource['name']
                 old_id = current_parent
-                current_parent = matches[0]['id']
+                current_parent = current_resource['id']
                 
                 logger.info(f"Active Healing: Resolved '{part}' -> '{healed_name}' in folder {old_id}")
                 if self.audit:
@@ -100,4 +107,4 @@ class IntelligentDriveClient(DriveClient):
                 logger.warning(f"Path break at '{part}'. Suggestions: {suggestion_names}")
                 return None
             
-        return current_parent
+        return current_resource
