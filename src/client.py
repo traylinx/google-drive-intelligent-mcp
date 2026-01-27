@@ -57,13 +57,20 @@ class DriveClient:
             fields="id, name, mimeType, parents, owners, modifiedTime, webViewLink, size, exportLinks"
         ).execute()
 
-    def download_file(self, file_id: str) -> bytes:
+    def download_file(self, file_id: Union[str, Dict[str, Any]]) -> bytes:
         """
         Downloads a file's content.
         Handles binary downloads and Google Workspace document exports.
         """
         try:
-            meta = self.get_file_metadata(file_id)
+            if isinstance(file_id, dict):
+                meta = file_id
+                file_id = meta.get('id')
+                if not file_id:
+                     raise ValueError("Provided file object missing 'id' field")
+            else:
+                meta = self.get_file_metadata(file_id)
+
             mime_type = meta.get('mimeType')
 
             # Handle Google Workspace documents (Docs, Sheets, Slides)

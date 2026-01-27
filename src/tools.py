@@ -207,8 +207,9 @@ description: {description}
         Args:
             path: The full path to resolve.
         """
-        file_id = client.find_and_heal_path(path)
-        if file_id:
+        resource = client.find_and_heal_path(path)
+        if resource:
+            file_id = resource.get('id') if isinstance(resource, dict) else resource
             return f"Resolved '{path}' to ID: {file_id}"
         return f"Error: Could not resolve path '{path}'. Check logs for suggestions."
 
@@ -221,12 +222,12 @@ description: {description}
         Args:
             path: Path to the file.
         """
-        file_id = client.find_and_heal_path(path)
-        if not file_id:
+        resource = client.find_and_heal_path(path)
+        if not resource:
             return f"Error: Could not resolve path '{path}'"
         
         try:
-            content_bytes = client.download_file(file_id)
+            content_bytes = client.download_file(resource)
             try:
                 return content_bytes.decode('utf-8')
             except UnicodeDecodeError:
