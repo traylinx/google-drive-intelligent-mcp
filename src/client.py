@@ -18,13 +18,15 @@ class DriveClient:
         self.creds = get_credentials()
         self.service = build('drive', 'v3', credentials=self.creds)
 
+    DEFAULT_FIELDS = "nextPageToken, files(id, name, mimeType, parents, owners, modifiedTime, webViewLink, size)"
+
     @functools.lru_cache(maxsize=128)
-    def _cached_list_files(self, q: str, limit: int) -> List[Dict[str, Any]]:
+    def _cached_list_files(self, q: str, limit: int, fields: str = DEFAULT_FIELDS) -> List[Dict[str, Any]]:
         """Internal cached method for listing files."""
         results = self.service.files().list(
             q=q,
             pageSize=limit,
-            fields="nextPageToken, files(id, name, mimeType, parents, owners, modifiedTime, webViewLink, size)"
+            fields=fields
         ).execute()
         return results.get('files', [])
 
@@ -33,7 +35,7 @@ class DriveClient:
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=1, min=2, max=10)
     )
-    def list_files(self, query: str = None, limit: int = 10) -> List[Dict[str, Any]]:
+    def list_files(self, query: str = None, limit: int = 10, fields: str = None) -> List[Dict[str, Any]]:
         """
         Lists files with retry logic.
         """
@@ -44,7 +46,10 @@ class DriveClient:
             else:
                 q = f"({query}) and trashed = false"
 
-            return self._cached_list_files(q, limit)
+            if fields is None:
+                fields = self.DEFAULT_FIELDS
+
+            return self._cached_list_files(q, limit, fields)
         except HttpError as error:
             logger.error(f"An error occurred: {error}")
             raise
