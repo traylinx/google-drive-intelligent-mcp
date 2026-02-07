@@ -66,7 +66,7 @@ class IntelligentDriveClient(DriveClient):
         
         for part in parts:
             # Try exact match first
-            results = self.list_files(query=f"name = '{part}' and '{current_parent}' in parents")
+            results = self.list_files(query=f"name = '{part}' and '{current_parent}' in parents", fields="files(id, name)")
             
             if results:
                 current_parent = results[0]['id']
@@ -75,7 +75,7 @@ class IntelligentDriveClient(DriveClient):
                 
             # Exact match failed. Attempt Active Healing.
             # 1. Get all children of the current parent
-            children = self.list_files(query=f"'{current_parent}' in parents")
+            children = self.list_files(query=f"'{current_parent}' in parents", fields="files(id, name)")
             
             # 2. Simple fuzzy match: case-insensitive match or name contains
             matches = [c for c in children if part.lower() in c['name'].lower()]
